@@ -4,7 +4,7 @@ eleventyExcludeFromCollections: true
 layout: null
 ---
 <?xml version="1.0" encoding="utf-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>{{ site.title }}</title>
     <description>{{ site.description }}</description>
@@ -12,6 +12,7 @@ layout: null
     <atom:link href="{{ site.url }}/feed.xml" rel="self" type="application/rss+xml" />
     <language>{{ site.language }}</language>
     {% for post in collections.posts | head(20) %}
+    {%- set absolutePostUrl %}{{ site.url }}{{ post.url }}{% endset %}
     <item>
       <title>{{ post.data.title }}</title>
       <description>
@@ -21,6 +22,7 @@ layout: null
           {{ post.templateContent | excerpt }}
         {% endif %}
       </description>
+      <content:encoded><![CDATA[{{ post.templateContent | htmlToAbsoluteUrls(absolutePostUrl) | safe }}]]></content:encoded>
       <link>{{ site.url }}{{ post.url }}</link>
       <guid isPermaLink="true">{{ site.url }}{{ post.url }}</guid>
       <pubDate>{{ post.date | dateToRfc822("UTC") }}</pubDate>

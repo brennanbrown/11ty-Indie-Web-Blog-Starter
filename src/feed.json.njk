@@ -11,11 +11,12 @@ layout: null
   "author": { "name": "{{ site.author.name }}", "url": "{{ site.author.url }}" },
   "items": [
     {% for post in collections.posts %}
+    {%- set absolutePostUrl %}{{ site.url }}{{ post.url }}{% endset %}
     {
       "id": "{{ site.url }}{{ post.url }}",
       "url": "{{ site.url }}{{ post.url }}",
-      "title": "{{ post.data.title }}",
-      "content_html": {{ post.templateContent | dump | safe }},
+      "title": {{ post.data.title | dump | safe }},
+      "content_html": {{ post.templateContent | htmlToAbsoluteUrls(absolutePostUrl) | dump | safe }},
       "date_published": "{{ post.date | isoDate }}"
     }{% if not loop.last %},{% endif %}
     {% endfor %}
