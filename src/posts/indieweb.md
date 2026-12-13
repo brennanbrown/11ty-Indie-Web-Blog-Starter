@@ -178,7 +178,7 @@ You don't need to be a developer to own your corner of the internet. Here are re
 
 #### IndieWeb Standards
 
-- [IndieAuth](https://indieauth.com/): Use your domain as your identity
+- [IndieAuth](https://indieauth.net/): Use your domain as your identity
 - [Webmentions](https://webmention.net/): Cross-site conversations
 - [Micropub](https://micropub.spec.indieweb.org/): API for posting to your site
 - [POSSE](https://indieweb.org/POSSE): Publish on your Own Site, Syndicate Elsewhere

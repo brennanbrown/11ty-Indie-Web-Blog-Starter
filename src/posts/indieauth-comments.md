@@ -11,6 +11,8 @@ featured_image_caption: "Comments are certainly not disabled on this post, or an
 
 This guide shows you how to build a comment system for a static site using IndieAuth and Netlify Functions. Comments are stored in your git repository, giving you full ownership without third-party services.
 
+> **Update:** The architectural pattern in this post—PKCE, server-side token exchange, serverless functions, and git-backed storage—is still useful. The specific hosted `indieauth.com` endpoints originally shown here are obsolete, however, and the old Quill/indieauth.com publishing flow no longer works. Use a current provider such as [IndieKey](https://indiekey.id/) and copy the endpoint URLs that provider gives you instead.
+
 ## Why Build Your Own?
 
 Third-party comment systems like Disqus are convenient, but they come with trade-offs:
@@ -38,21 +40,21 @@ This approach uses:
 
 First, what is IndieAuth? It's a way to sign in to websites using your own domain name. If you have a website, you can use it to log in anywhere that supports IndieAuth, no need for yet another username and password.
 
-To set this up, you need to add two links to your site's `<head>`:
+To set this up, your site needs to advertise an authorization endpoint and token endpoint in its `<head>`:
 
 ```html
-<link rel="authorization_endpoint" href="https://indieauth.com/auth">
-<link rel="token_endpoint" href="https://tokens.indieauth.com/token">
+<link rel="authorization_endpoint" href="https://auth.example.com/auth">
+<link rel="token_endpoint" href="https://auth.example.com/auth/token">
 ```
 
-These tell IndieAuth providers where to send authentication requests and where to exchange authorization codes for access tokens. I'm implementing OAuth 2.0 with PKCE (Proof Key for Code Exchange) for security.
+These tell IndieAuth clients where to send authentication requests and where to exchange authorization codes for access tokens. Many current providers also expose an `indieauth-metadata` URL, which clients can use to discover the same information plus supported PKCE methods. Use the exact URLs supplied by your provider. I'm implementing OAuth 2.0 with PKCE (Proof Key for Code Exchange) for security.
 
 ### Step 1: The Sign-In Form
 
 The comment form starts simple, just asking for the user's website:
 
 {% raw %}```html
-<form id="indieauth-form" action="https://indieauth.com/auth" method="get">
+<form id="indieauth-form" action="https://auth.example.com/auth" method="get">
   <input id="me" type="url" name="me" placeholder="https://yourdomain.com" required />
   <!-- Hidden fields for OAuth -->
   <input type="hidden" name="client_id" value="{{ site.url }}" />
@@ -64,7 +66,7 @@ The comment form starts simple, just asking for the user's website:
 ```
 {% endraw %}
 
-### Step 2: PKCE - Keeping Things Secure
+### Step 2: PKCE: Keeping Things Secure
 
 PKCE is what prevents someone from intercepting your authorization code. We generate a random "code verifier" and create a "code challenge" from it:
 
@@ -95,7 +97,7 @@ After the user authenticates, IndieAuth redirects them back to our site with an 
 My first pitfall. When I first tried to exchange the authorization code from the frontend, I hit this error:
 
 ```
-Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://tokens.indieauth.com/token
+Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at the token endpoint
 ```
 
 Browsers won't let you make requests to other domains from your JavaScript unless that domain explicitly allows it. And IndieAuth's token endpoint doesn't include the necessary CORS (Cross-Origin Resource Sharing) headers.
@@ -105,7 +107,7 @@ Browsers won't let you make requests to other domains from your JavaScript unles
 ```javascript
 // netlify/functions/token-exchange.js
 exports.handler = async (event, context) => {
-  const response = await fetch('https://tokens.indieauth.com/token', {
+  const response = await fetch('https://auth.example.com/auth/token', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -175,7 +177,7 @@ async function saveComments(comments) {
     },
     body: JSON.stringify({
       branch: 'main',
-      commit_message: `Update comments - ${new Date().toISOString()}`,
+      commit_message: `Update comments: ${new Date().toISOString()}`,
       actions: [{
         action: 'update',
         file_path: 'src/_data/comments.js',
@@ -320,17 +322,13 @@ If this resonates with you, I encourage you to explore the [IndieWeb](https://in
 
 Want to leave a comment using your IndieAuth-enabled website? It's easy! Just:
 
-1. **Set up IndieAuth on your site** - Add the authorization and token endpoint links to your website's `<head>` (as shown earlier in this post). You can authenticate using:
-   - **GitHub** - Add a link to your GitHub profile: `<link rel="me" href="https://github.com/yourusername">`
-   - **Email** - Add a mailto link: `<link rel="me" href="mailto:you@example.com">`
-   - **Twitter** - Add a link to your Twitter profile: `<link rel="me" href="https://twitter.com/yourusername">`
-   - Services like [omg.lol](https://home.omg.lol/) have this pre-configured for you!
+1. **Set up IndieAuth on your site**: Add the authorization and token endpoint links supplied by a current IndieAuth provider to your website's `<head>` (as shown earlier in this post). Depending on the provider, you may authenticate with a passkey, a password, or another method. `rel="me"` links are still useful for identity verification across sites, but they are not sufficient by themselves for current IndieAuth.
 
-2. **Use your website URL** - In the comment form below, simply enter your full website URL (e.g., `https://yoursite.com`) and click "Sign In"
+2. **Use your website URL**: In the comment form below, simply enter your full website URL (e.g., `https://yoursite.com`) and click "Sign In"
 
-3. **Authenticate on your own domain** - You'll be redirected to authenticate using your own website - no third-party accounts needed!
+3. **Authenticate on your own domain**: You'll be redirected to authenticate using your own website: no third-party accounts needed!
 
-That's it! Once authenticated, you can post comments that are verified as coming from your domain. This is the beauty of IndieAuth - your website becomes your identity.
+That's it! Once authenticated, you can post comments that are verified as coming from your domain. This is the beauty of IndieAuth: your website becomes your identity.
 
 Start small:
 - Add IndieAuth to your site

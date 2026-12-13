@@ -47,9 +47,11 @@ You want a blog that:
 - RSS + JSON feeds
 - Webmentions: sending (passive `<link>` tag) and receiving (build-time
   fetch, cached)
+- Optional browser editing with [Pages CMS](https://pagescms.org/): a ready
+  `.pages.yml` for the posts collection (see [Editing with Pages CMS](#81-editing-with-pages-cms))
 - CSS-only dark mode (`prefers-color-scheme`)
 - Build-time search via [Pagefind](https://pagefind.app/). No server,
-  no API keys (see [Search](#8-search) for why this starter ships
+  no API keys (see [Search](#9-search) for why this starter ships
   Pagefind instead of a hosted search engine)
 - Guestbook and comments pages that link out to existing services,
   not a bespoke system you have to maintain
@@ -129,6 +131,7 @@ Edit `src/_data/site.js` and update:
 ```
 ├── eleventy.config.js        # Eleventy config entry point, commented
 ├── config/                   # filters.js, markdown.js, shortcodes.js, collections.js
+├── .pages.yml                # Pages CMS configuration (optional editor)
 ├── netlify.toml              # Configuration file for Netlify
 ├── robots.txt                # Denying genAI crawlers
 ├── src/
@@ -278,6 +281,35 @@ don't hit rate limits.
 
 For a detailed walkthrough of how webmentions work in practice, see [my guide on how webmentions work on brennan.day](https://brennan.day/how-webmentions-work-on-brennan-day/).
 
+## 8.1 Editing with Pages CMS
+
+[Pages CMS](https://pagescms.org/) is an open-source web editor for Markdown
+sites stored in GitHub. It gives you a form and rich-text editor for your
+posts, uploads images, and saves each edit as a commit. Your normal
+Netlify/GitHub Actions build then publishes it. It does not host or deploy
+anything, and it does not change how this starter builds.
+
+This repository includes a `.pages.yml` at the root. It describes the `posts`
+collection in `src/posts/` (title, date, description, post type, tags,
+featured image, body) and sends uploads to `src/assets/images/posts/`, which
+the site serves from `/assets/images/posts/`.
+
+To use it:
+
+1. Sign in to a Pages CMS instance with GitHub: the hosted
+   [app.pagescms.org](https://app.pagescms.org/), or a self-hosted one such as
+   [cms.folk.zone](https://cms.folk.zone) if you are a member of that
+   community.
+2. Install the instance's GitHub App on your site's repository, and open it.
+3. Edit or create a post. Each save is one commit on your default branch.
+
+Edit `.pages.yml` (or use the **Configuration** page in Pages CMS) to add
+fields your posts use, or to expose other files such as `src/_data/site.js`
+settings. See the [configuration reference](https://pagescms.org/docs/configuration/).
+
+To run your own instance, see the [self-hosting guide](https://pagescms.org/docs/self-hosting/).
+It needs Node.js 22.19+, a SQLite file for its data, and a GitHub App.
+
 ## 9. Search
 
 This starter ships [Pagefind](https://pagefind.app/). It indexes your
@@ -395,9 +427,9 @@ eleventyExcludeFromCollections: true
 ```
 
 ### IndieAuth / Self-Hosted Auth
-Not included in this starter. If you need it, reference implementations like:
-- [IndieAuth.com](https://indieauth.com/)
-- Existing implementations on personal IndieWeb sites
+Not included in this starter. For a standalone IndieAuth provider, see
+[IndieKey](https://indiekey.id/) or other current implementations. Avoid
+copying older examples that hardcode the retired `indieauth.com` endpoints.
 
 ### Post-Type Discovery
 This starter uses manual categorization. For automatic post-type discovery based on `in-reply-to`, `like-of`, `repost-of`, etc., implement the [IndieWeb post-type discovery algorithm](https://indieweb.org/post-type-discovery).

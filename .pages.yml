@@ -1,0 +1,54 @@
+# Pages CMS configuration (https://pagescms.org/docs/configuration/).
+# It describes the files this starter already has; it changes nothing about the build.
+
+media:
+  input: src/assets/images/posts
+  output: /assets/images/posts
+  rename: safe
+  categories: [image]
+
+content:
+  - name: posts
+    label: Posts
+    type: collection
+    path: src/posts
+    filename: '{primary}.md'
+    view:
+      primary: title
+      fields: [title, date, postType]
+      default: { sort: date, order: desc }
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: Date
+        type: date
+        required: true
+      - name: description
+        label: Description
+        type: text
+        description: Shown on the homepage, in feeds, and in search results.
+      - name: postType
+        label: Post type
+        type: select
+        default: article
+        options:
+          values: [article, note]
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: featured_image
+        label: Featured image
+        type: image
+      - name: featured_image_alt
+        label: Featured image alt text
+        type: string
+      - name: featured_image_caption
+        label: Featured image caption
+        type: string
+      - name: body
+        label: Body
+        type: rich-text

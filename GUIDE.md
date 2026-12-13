@@ -95,6 +95,15 @@ The starter handles:
 - **Sending**: Automatic via `<link rel="webmention">` tag in `<head>`
 - **Receiving**: Build-time fetch in `src/_data/webmentions.js`, cached for 12 hours
 
+### Editing with Pages CMS
+
+[Pages CMS](https://pagescms.org/) is an optional browser editor for posts. The
+`.pages.yml` file at the repository root already describes the `posts`
+collection and the image upload folder. Sign in to a Pages CMS instance with
+GitHub, install its GitHub App on your repository, and edit posts there. Each
+save is a commit, so your existing build publishes it. See README.md's
+"Editing with Pages CMS" section for details.
+
 ### RSS + JSON Feeds
 
 Feeds are automatically generated:
@@ -375,6 +384,7 @@ If you're new to these technologies:
 ```
 ├── eleventy.config.js        # Eleventy config entry point
 ├── config/                   # filters.js, markdown.js, shortcodes.js, collections.js
+├── .pages.yml                # Pages CMS configuration (optional editor)
 ├── netlify.toml              # Configuration for Netlify
 ├── robots.txt                # Denying genAI crawlers
 ├── src/
