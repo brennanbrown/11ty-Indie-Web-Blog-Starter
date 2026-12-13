@@ -303,8 +303,8 @@ Add new collections in `config/collections.js` for:
 - Notes, journal entries, poetry, etc.
 - Create corresponding layouts in `src/_includes/layouts/`
 
-### Tag Archive Pages
-The `tagList` collection already exists. Add a `src/tags.njk` pagination template to render one page per tag.
+### Individual Tag Archive Pages
+The starter includes `/tags/`, a tag index with anchored sections for each tag. To create individual tag pages instead, update the tag links and add a pagination template that renders one page per tag.
 
 ### Custom Comments/Guestbook
 Currently links out to hosted services. To build your own:

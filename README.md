@@ -355,11 +355,11 @@ Add new collections in `config/collections.js` for:
 - Create corresponding layouts in `src/_includes/layouts/`
 - Add content directories in `src/` (e.g., `src/notes/`, `src/journal/`)
 
-### Tag Archive Pages
-The `tagList` collection already exists in `config/collections.js`. To create individual tag pages:
-1. Create `src/tags.njk` with pagination
-2. Use `pagination.data: tagList` and `pagination.size: 1`
-3. Template will render one page per tag
+### Individual Tag Archive Pages
+The starter includes `/tags/`, a tag index with anchored sections for each tag. To create individual tag pages instead:
+1. Update tag links from `/tags/#tag-name` to `/tags/tag-name/`
+2. Create a pagination template using `pagination.data: tagList` and `pagination.size: 1`
+3. The template will render one page per tag
 
 ### Custom Comments/Guestbook
 Currently links out to hosted services (`src/_data/comments.js` and `guestbooks.js`). To build your own:
