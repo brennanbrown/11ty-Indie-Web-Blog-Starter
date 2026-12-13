@@ -11,7 +11,7 @@
 
 import "dotenv/config";
 import pluginRss from "@11ty/eleventy-plugin-rss";
-import pluginFontAwesome from "@11ty/font-awesome/plugin.js";
+import pluginFontAwesome from "@11ty/font-awesome";
 import pluginSyntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 
 import registerFilters from "./config/filters.js";
@@ -28,7 +28,6 @@ export default function (eleventyConfig) {
     defaultAttributes: {
       class: 'icon-svg',
     },
-    icons: ['fa-rss', 'fa-github', 'fa-scale-balanced'],
   });
   // Highlights fenced code blocks (```js, ```njk, etc.) at build time with
   // Prism, so there's no client-side highlighting JS shipped to the

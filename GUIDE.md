@@ -351,7 +351,7 @@ If you're new to these technologies:
 
 ### Build fails
 - Run `npm run clean` then `npm run build`
-- Check that Node version is >=18
+- Check that Node version is >=22
 
 ### Webmentions not appearing
 - Verify `WEBMENTION_IO_TOKEN` is set correctly

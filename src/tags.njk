@@ -1,0 +1,34 @@
+---
+title: Tags
+permalink: /tags/
+---
+
+<p>Browse all {{ collections.tagList.length }} tags used across the posts.</p>
+
+<nav class="tag-cloud" aria-label="All tags">
+  {% for tag in collections.tagList %}
+    <a class="tag" href="#{{ tag | slugify }}">#{{ tag }}</a>
+  {% endfor %}
+</nav>
+
+{% for tag in collections.tagList %}
+  <section class="archive-month tag-archive" id="{{ tag | slugify }}">
+    <h2 class="archive-month-heading">#{{ tag }}</h2>
+    <ul class="post-list">
+      {% for post in collections[tag] | reverse %}
+        <li class="h-entry">
+          <div class="post-content">
+            <h2>
+              <a class="u-url p-name post-title-archive" href="{{ post.url }}">{{ post.data.title }}</a>
+            </h2>
+            <div class="post-meta post-meta-archive">
+              <time class="dt-published post-date" datetime="{{ post.date | isoDate }}">{{ post.date | readableDate }}</time>
+              <span class="separator">·</span>
+              <span class="post-stats">{{ post.templateContent | readingTime }}</span>
+            </div>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endfor %}

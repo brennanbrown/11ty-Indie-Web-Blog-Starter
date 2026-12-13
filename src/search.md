@@ -2,31 +2,15 @@
 title: Search
 ---
 
-<link href="/pagefind/pagefind-ui.css" rel="stylesheet">
-<script src="/pagefind/pagefind-ui.js"></script>
+<link href="/pagefind/pagefind-component-ui.css" rel="stylesheet">
+<script src="/pagefind/pagefind-component-ui.js" type="module"></script>
 
 <div class="search-container">
-  <div id="search"></div>
+  <pagefind-config excerpt-length="30"></pagefind-config>
+  <pagefind-input></pagefind-input>
+  <pagefind-summary default-message="Search posts and pages"></pagefind-summary>
+  <pagefind-results></pagefind-results>
 </div>
-
-<script>
-  window.addEventListener('DOMContentLoaded', () => {
-    new PagefindUI({
-      element: "#search",
-      showSubResults: true,
-      showImages: false,
-      excerptLength: 30,
-      filter: {},
-      processResult: function(result) {
-        // Boost posts in results
-        if (result.url.includes('/posts/')) {
-          result.meta.score = (result.meta.score || 0) * 1.5;
-        }
-        return result;
-      }
-    });
-  });
-</script>
 
 <noscript>
   <p>Search requires JavaScript. In the meantime, browse the <a href="/posts/">full post archive</a>.</p>
