@@ -86,10 +86,11 @@ Webmentions let other sites reply/like/bookmark your posts—across the web.
 
 **To enable webmentions:**
 
-1. Register your domain at [webmention.io](https://webmention.io)
+1. Register your domain at [webmention.io](https://webmention.io) or a compatible self-hosted service
 2. Copy `.env.example` to `.env` and set `WEBMENTION_IO_TOKEN`
-3. In production (Netlify/Vercel), set the same env var in your dashboard
-4. Never commit the token
+3. If you use a self-hosted service or prefer environment-based configuration, also set `SITE_URL`, `WEBMENTION_ENDPOINT`, `WEBMENTION_API_BASE`, and optionally `WEBMENTION_DOMAIN`
+4. In production (Netlify/Vercel), set the same env vars in your dashboard
+5. Never commit the token
 
 The starter handles:
 - **Sending**: Automatic via `<link rel="webmention">` tag in `<head>`
@@ -291,6 +292,12 @@ cp .env.example .env
 Required for webmentions:
 - `WEBMENTION_IO_TOKEN`: Your webmention.io token
 
+Optional webmention configuration:
+- `SITE_URL`: Canonical site URL used when deriving the webmention domain. On Netlify, the platform-provided `URL` variable is used as a fallback.
+- `WEBMENTION_ENDPOINT`: Endpoint advertised in the `<link rel="webmention">` tag
+- `WEBMENTION_API_BASE`: JF2 API endpoint used during builds
+- `WEBMENTION_DOMAIN`: Override for the domain passed to the API; by default it is derived from `site.url`
+
 ## 13. Templating
 
 This starter uses Nunjucks (`.njk` files) for layouts and partials:
@@ -383,7 +390,7 @@ If you're new to these technologies:
 
 ```
 ├── eleventy.config.js        # Eleventy config entry point
-├── config/                   # filters.js, markdown.js, shortcodes.js, collections.js
+├── config/                   # filters.js, markdown.js, shortcodes.js, collections.js, webmentions.js
 ├── .pages.yml                # Pages CMS configuration (optional editor)
 ├── netlify.toml              # Configuration for Netlify
 ├── robots.txt                # Denying genAI crawlers

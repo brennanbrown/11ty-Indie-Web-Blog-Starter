@@ -59,7 +59,7 @@
           {% for url in site.author.relMe %}
             <li>
               <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-              <a href="{{ url }}" rel="me">{{ url | replace("https://", "") | replace("http://", "") }}</a>
+              <a href="{{ url }}" rel="me">{{ url | replace("https://", "") | replace("http://", "") | replace("mailto:", "") }}</a>
             </li>
           {% endfor %}
         </ul>
