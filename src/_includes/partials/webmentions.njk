@@ -11,10 +11,12 @@
       {% for mention in mentions %}
         <li class="webmention">
           <div class="webmention-author">
+            {% set authorUrl = mention.author.url or mention.url %}
+            {% set authorName = mention.author.name or (authorUrl | hostname) or "Someone" %}
             {% if mention.author.photo %}
-              <img src="{{ mention.author.photo }}" alt="{{ mention.author.name }}" width="40" height="40" loading="lazy">
+              <img src="{{ mention.author.photo }}" alt="{{ authorName }}" width="40" height="40" loading="lazy">
             {% endif %}
-            <a class="p-name u-url" href="{{ mention.author.url }}">{{ mention.author.name }}</a>
+            <a class="p-name u-url" href="{{ authorUrl }}">{{ authorName }}</a>
             <span class="webmention-type">
               {% if mention['wm-property'] == 'like-of' %}
                 liked this
@@ -36,7 +38,7 @@
           </div>
           {% if mention.content and mention.content.text %}
             <div class="webmention-content">
-              <p class="p-content">{{ mention.content.text }}</p>
+              <p class="p-content">{{ mention.content.text | excerpt(280) }}</p>
               <a class="u-url" href="{{ mention.url }}">View original</a>
             </div>
           {% endif %}

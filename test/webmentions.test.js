@@ -9,6 +9,8 @@ import {
   webmentionDomain
 } from "../config/webmentions.js";
 import {
+  excerpt,
+  hostname,
   readableDate,
   webmentionsByType,
   webmentionsForUrl
@@ -125,6 +127,8 @@ function renderPartial(webmentions) {
   const env = new nunjucks.Environment(new nunjucks.FileSystemLoader(includesDir));
   env.addFilter("webmentionsForUrl", webmentionsForUrl);
   env.addFilter("readableDate", readableDate);
+  env.addFilter("hostname", hostname);
+  env.addFilter("excerpt", excerpt);
 
   return env.render("partials/webmentions.njk", {
     webmentions,
@@ -147,4 +151,41 @@ test("webmentions partial renders the empty state for other pages", () => {
   const html = renderPartial([]);
 
   assert.match(html, /No webmentions yet/);
+});
+
+test("hostname extracts the host from a URL and tolerates bad input", () => {
+  assert.equal(hostname("https://author.example/some/post"), "author.example");
+  assert.equal(hostname(""), "");
+  assert.equal(hostname("not a url"), "");
+  assert.equal(hostname(undefined), "");
+});
+
+test("webmentions partial falls back to the source host for empty authors", () => {
+  const anonymousMention = {
+    ...sampleMention,
+    author: { type: "card", name: "", url: "", photo: "" }
+  };
+  const html = renderPartial([anonymousMention]);
+
+  assert.match(html, /href="https:\/\/author\.example\/response-to-example"/);
+  assert.match(html, />author\.example</);
+  assert.doesNotMatch(html, /href=""/);
+});
+
+test("webmentions partial truncates long mention content", () => {
+  const longMention = {
+    ...sampleMention,
+    content: { text: "word ".repeat(200).trim() }
+  };
+  const html = renderPartial([longMention]);
+
+  assert.match(html, /…/);
+  assert.ok(!html.includes("word ".repeat(200).trim()));
+});
+
+test("webmentions partial leaves short mention content untruncated", () => {
+  const html = renderPartial([sampleMention]);
+
+  assert.match(html, /This is a test mention\./);
+  assert.doesNotMatch(html, /…/);
 });

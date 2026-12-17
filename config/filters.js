@@ -43,6 +43,21 @@ export function htmlDateString(value) {
   return dt.isValid ? dt.toFormat("yyyy-MM-dd") : "";
 }
 
+export function hostname(value) {
+  if (!value || typeof value !== "string") return "";
+  try {
+    return new URL(value).hostname;
+  } catch {
+    return "";
+  }
+}
+
+export function excerpt(content, limit = 200) {
+  const text = (content || "").replace(/<[^>]*>/g, "");
+  if (text.length <= limit) return text;
+  return text.substring(0, limit).trim() + "…";
+}
+
 export function webmentionsForUrl(webmentions, url) {
   if (!Array.isArray(webmentions)) return [];
   return webmentions.filter((entry) => entry["wm-target"] === url);
@@ -75,11 +90,7 @@ export default function (eleventyConfig) {
   });
 
   // --- Content ---
-  eleventyConfig.addFilter("excerpt", (content, limit = 200) => {
-    const text = (content || "").replace(/<[^>]*>/g, "");
-    if (text.length <= limit) return text;
-    return text.substring(0, limit).trim() + "…";
-  });
+  eleventyConfig.addFilter("excerpt", excerpt);
 
   eleventyConfig.addFilter("readingTime", (content) => {
     if (!content || typeof content !== "string") return "1 min read";
@@ -131,6 +142,7 @@ export default function (eleventyConfig) {
   // ones relevant to the current page.
   eleventyConfig.addFilter("webmentionsForUrl", webmentionsForUrl);
   eleventyConfig.addFilter("webmentionsByType", webmentionsByType);
+  eleventyConfig.addFilter("hostname", hostname);
 
   // --- Archive ---
   // Groups posts by month for the archive page. Returns an array of objects
