@@ -16,10 +16,12 @@
     "start": "eleventy --serve",
     "build": "eleventy && npx pagefind --site _site",
     "debug": "DEBUG=Eleventy* eleventy",
-    "clean": "rimraf _site .cache"
+    "clean": "rimraf _site .cache",
+    "test": "node --test"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.8",
+    "nunjucks": "3.2.4",
     "pagefind": "^1.6.0",
     "rimraf": "^6.1.4"
   },

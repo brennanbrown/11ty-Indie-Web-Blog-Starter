@@ -74,6 +74,7 @@ cd <this-repo>
 npm install
 npm start        # dev server at http://localhost:8080
 npm run build     # production build to _site/, then indexes it with Pagefind
+npm test          # run the Node test suite
 ```
 
 **For detailed setup and customization instructions, see [GUIDE.md](./GUIDE.md).**
@@ -111,9 +112,11 @@ Edit `src/_data/site.js` and update:
 - Or delete these data files and remove the guestbook/comments pages if not needed
 
 ### Webmentions (optional)
-- If you want webmentions, sign up at [webmention.io](https://webmention.io) or [webmention.folk.zone](https://folk.zone)
+- If you want webmentions, sign up at [webmention.io](https://webmention.io) or [webmention.folk.zone](https://webmention.folk.zone)
 - Copy `.env.example` to `.env` and set `WEBMENTION_IO_TOKEN`
-- Set the same environment variable in your deployment platform
+- If you use a compatible self-hosted service or prefer environment-based configuration, also set `SITE_URL`, `WEBMENTION_ENDPOINT`, `WEBMENTION_API_BASE`, and optionally `WEBMENTION_DOMAIN`
+- Set the same environment variables in your deployment platform
+- After deploying, use `src/posts/webmention-test.md` as a live test fixture
 - If you don't want webmentions, you can remove the webmention-related code from `src/_data/webmentions.js` and the templates
 
 ### Update deployment configuration
@@ -130,7 +133,7 @@ Edit `src/_data/site.js` and update:
 
 ```
 ├── eleventy.config.js        # Eleventy config entry point, commented
-├── config/                   # filters.js, markdown.js, shortcodes.js, collections.js
+├── config/                   # filters.js, markdown.js, shortcodes.js, collections.js, webmentions.js
 ├── .pages.yml                # Pages CMS configuration (optional editor)
 ├── netlify.toml              # Configuration file for Netlify
 ├── robots.txt                # Denying genAI crawlers
@@ -268,7 +271,7 @@ If you prefer another language, you can switch by updating `eleventy.config.js` 
 
 ## 8. Webmentions
 
-Register your domain at [webmention.io](https://webmention.io) (or my mirror, [webmention.folk.zone](https://folk.zone). The API is identical), then:
+Register your domain at [webmention.io](https://webmention.io) (or my mirror, [webmention.folk.zone](https://webmention.folk.zone). The API is identical), then:
 
 1. Copy `.env.example` to `.env` and set `WEBMENTION_IO_TOKEN`
 2. In production (Netlify), set the same env var in the site's dashboard.
