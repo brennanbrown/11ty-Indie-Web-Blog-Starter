@@ -7,20 +7,25 @@
 export default {
   title: "Your Site Name",
   description: "One sentence about what this is.",
-  url: "https://example.com", // no trailing slash
+  url: process.env.SITE_URL || process.env.URL || "https://example.com", // no trailing slash
   language: "en",
 
   // IndieWeb author h-card. Used in the footer, /about, and post bylines.
   // See https://indieweb.org/h-card
   author: {
+    // Replace all of these demo identity details with your own.
     name: "Your Name",
     url: "https://example.com",
     photo: "/assets/images/author.jpg",
-    email: "you@example.com",
+    email: "mail@brennanbrown.ca",
     bio: "A short bio about you, shown on /about and in the post author card.",
     // rel="me" links. Used to verify your identity across sites (e.g. for
     // IndieAuth) and rendered in <head> and the footer h-card.
-    relMe: ["https://mastodon.social/@you", "https://github.com/you"]
+    relMe: [
+      "mailto:mail@brennanbrown.ca",
+      "https://mastodon.social/@brennanbrown",
+      "https://github.com/brennanbrown"
+    ]
   },
 
   seo: {
@@ -57,11 +62,12 @@ export default {
 
   webmention: {
     enabled: true,
-    // Works identically against webmention.io or a self-hosted mirror
-    // (e.g. webmention.folk.zone). Swap these two URLs, the API
-    // shape matches either way.
-    endpoint: "https://webmention.io/example.com/webmention",
-    fetchApiBase: "https://webmention.io/api/mentions.jf2",
+    // Works identically with webmention.io or a self-hosted mirror
+    // (e.g. webmention.folk.zone). Set these values here or with
+    // environment variables.
+    endpoint: process.env.WEBMENTION_ENDPOINT || "https://webmention.io/example.com/webmention",
+    fetchApiBase: process.env.WEBMENTION_API_BASE || "https://webmention.io/api/mentions.jf2",
+    domain: process.env.WEBMENTION_DOMAIN || "",
     // Never hardcode this. Set WEBMENTION_IO_TOKEN in your environment
     // (locally in `.env`, in Netlify's dashboard for production).
     token: process.env.WEBMENTION_IO_TOKEN

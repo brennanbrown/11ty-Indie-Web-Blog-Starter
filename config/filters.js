@@ -18,21 +18,48 @@ const ROOT_DIR = path.dirname(__dirname);
 
 const _assetHashCache = new Map();
 
+export function toDateTime(value) {
+  if (value instanceof Date) {
+    return DateTime.fromJSDate(value, { zone: "utc" });
+  }
+  if (typeof value === "string") {
+    return DateTime.fromISO(value, { zone: "utc", setZone: true });
+  }
+  return DateTime.invalid("unsupported input");
+}
+
+export function readableDate(value) {
+  const dt = toDateTime(value);
+  return dt.isValid ? dt.toFormat("LLLL d, yyyy") : "";
+}
+
+export function isoDate(value) {
+  const dt = toDateTime(value);
+  return dt.isValid ? dt.toISO() : "";
+}
+
+export function htmlDateString(value) {
+  const dt = toDateTime(value);
+  return dt.isValid ? dt.toFormat("yyyy-MM-dd") : "";
+}
+
+export function webmentionsForUrl(webmentions, url) {
+  if (!Array.isArray(webmentions)) return [];
+  return webmentions.filter((entry) => entry["wm-target"] === url);
+}
+
+export function webmentionsByType(mentions, type) {
+  if (!Array.isArray(mentions)) return [];
+  return mentions.filter((entry) => entry["wm-property"] === type);
+}
+
 export default function (eleventyConfig) {
   // --- Dates ---
   // IndieWeb microformats (h-entry's dt-published) want machine-readable
   // ISO 8601 timestamps; humans want something friendlier. We keep both.
-  eleventyConfig.addFilter("readableDate", (dateObj) => {
-    return DateTime.fromJSDate(dateObj, { zone: "utc" }).toFormat("LLLL d, yyyy");
-  });
-
-  eleventyConfig.addFilter("isoDate", (dateObj) => {
-    return DateTime.fromJSDate(dateObj, { zone: "utc" }).toISO();
-  });
-
-  eleventyConfig.addFilter("htmlDateString", (dateObj) => {
-    return DateTime.fromJSDate(dateObj, { zone: "utc" }).toFormat("yyyy-MM-dd");
-  });
+  eleventyConfig.addFilter("readableDate", readableDate);
+  eleventyConfig.addFilter("isoDate", isoDate);
+  eleventyConfig.addFilter("htmlDateString", htmlDateString);
 
   // Note: RFC 822 (RSS <pubDate>) formatting is provided by
   // @11ty/eleventy-plugin-rss's `dateToRfc822` filter. Used in feed.njk
@@ -102,15 +129,8 @@ export default function (eleventyConfig) {
   // Filters used by partials/webmentions.njk to slice the full list of
   // received mentions (fetched in _data/webmentions.js) down to the
   // ones relevant to the current page.
-  eleventyConfig.addFilter("webmentionsForUrl", (webmentions, url) => {
-    if (!Array.isArray(webmentions)) return [];
-    return webmentions.filter((entry) => entry["wm-target"] === url);
-  });
-
-  eleventyConfig.addFilter("webmentionsByType", (mentions, type) => {
-    if (!Array.isArray(mentions)) return [];
-    return mentions.filter((entry) => entry["wm-property"] === type);
-  });
+  eleventyConfig.addFilter("webmentionsForUrl", webmentionsForUrl);
+  eleventyConfig.addFilter("webmentionsByType", webmentionsByType);
 
   // --- Archive ---
   // Groups posts by month for the archive page. Returns an array of objects

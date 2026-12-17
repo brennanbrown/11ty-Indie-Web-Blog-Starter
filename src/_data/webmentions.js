@@ -8,22 +8,22 @@
 // Sending webmentions is passive. See the <link rel="webmention"> tag in
 // partials/head.njk.
 
-import EleventyFetch from "@11ty/eleventy-fetch";
 import site from "./site.js";
+import { fetchAllWebmentions, webmentionDomain } from "../../config/webmentions.js";
 
 export default async function () {
   if (!site.webmention.enabled || !site.webmention.token) return [];
 
-  const url = `${site.webmention.fetchApiBase}?target=${site.url}&token=${site.webmention.token}`;
-
   try {
-    const data = await EleventyFetch(url, {
-      duration: "12h",
-      type: "json"
+    return await fetchAllWebmentions({
+      apiBase: site.webmention.fetchApiBase,
+      domain: webmentionDomain(site.url, site.webmention.domain),
+      token: site.webmention.token
     });
-    return data.children ?? [];
   } catch (error) {
-    console.warn("Could not fetch webmentions:", error.message);
+    const cause = error?.cause;
+    const detail = cause?.code || cause?.message || error.message;
+    console.warn(`Could not fetch webmentions: ${detail}`);
     return [];
   }
 }

@@ -3,12 +3,12 @@
  # Displays webmentions for a post. Fetched at build time via
  # src/_data/webmentions.js.
  #}
-{% set webmentions = webmentions[page.url] %}
-{% if webmentions and webmentions.length > 0 %}
+{% set mentions = webmentions | webmentionsForUrl(site.url + page.url) %}
+{% if mentions and mentions.length > 0 %}
   <section class="webmentions">
     <h2>Webmentions</h2>
     <ul class="webmentions-list">
-      {% for mention in webmentions %}
+      {% for mention in mentions %}
         <li class="webmention">
           <div class="webmention-author">
             {% if mention.author.photo %}
@@ -28,9 +28,11 @@
                 replied
               {% endif %}
             </span>
-            <time class="dt-published" datetime="{{ mention.published }}">
-              {{ mention.published | readableDate }}
-            </time>
+            {% if mention.published %}
+              <time class="dt-published" datetime="{{ mention.published }}">
+                {{ mention.published | readableDate }}
+              </time>
+            {% endif %}
           </div>
           {% if mention.content and mention.content.text %}
             <div class="webmention-content">

@@ -46,6 +46,17 @@ WEBMENTION_IO_TOKEN=your_token_here
 
 Never commit this to git. Add .env to your .gitignore if you haven't already.
 
+You can also override the site URL and endpoint configuration through environment variables, which is useful when a deploy preview and production site have different hostnames or when you use a compatible self-hosted endpoint:
+
+```bash
+SITE_URL=https://example.com
+WEBMENTION_ENDPOINT=https://webmention.example.com/example.com/webmention
+WEBMENTION_API_BASE=https://webmention.example.com/api/mentions.jf2
+WEBMENTION_DOMAIN=example.com
+```
+
+`WEBMENTION_DOMAIN` is optional. When it is empty, the starter derives the domain from `site.url`. On Netlify, the built-in `URL` environment variable is also used as a fallback for `site.url`, so production builds normally get the correct hostname even before `SITE_URL` is set.
+
 ## Declaring Your Endpoint
 
 For other sites to know where to send webmentions, you need to declare your endpoint in your HTML head. In your `src/_includes/partials/head.njk`:
@@ -59,23 +70,20 @@ This tells webmention senders where to send notifications. The spec supports thr
 
 ## Fetching Mentions During Build
 
-This starter includes a data file at `src/_data/webmentions.js` that Eleventy runs during the build:
+This starter includes a data file at `src/_data/webmentions.js` that Eleventy runs during the build. The fetching helpers live in `config/webmentions.js`:
 
 {% raw %}```javascript
-import EleventyFetch from "@11ty/eleventy-fetch";
-import site from "./site.js";
-
-export default async function () {
-  if (!site.webmention.enabled || !site.webmention.token) return [];
-
-  const url = `${site.webmention.fetchApiBase}?target=${site.url}&token=${site.webmention.token}`;
-  const data = await EleventyFetch(url, { duration: "12h", type: "json" });
-  return data.children ?? [];
-};
+const domain = new URL(site.url).hostname;
+const url = new URL(site.webmention.fetchApiBase);
+url.searchParams.set("domain", domain);
+url.searchParams.set("token", site.webmention.token);
+url.searchParams.set("per-page", "100");
 ```
 {% endraw %}
 
-This uses [Eleventy Fetch](https://www.11ty.dev/docs/plugins/fetch/) to cache network requests locally. The `duration: "12h"` means the response is cached for twelve hours, so you can rebuild locally without hitting the API on every build.
+The important detail is `domain`, not `target`. `target` means “mentions of one exact URL”; `domain` means “mentions for every page on this site.” Since the example above starts with `site.url`, using `target` there would fetch only mentions of your homepage.
+
+The actual data file also pages through results, retries transient network failures, and caches each request with [Eleventy Fetch](https://www.11ty.dev/docs/plugins/fetch/). The `duration: "12h"` means the response is cached for twelve hours, so you can rebuild locally without hitting the API on every build. If the API is unavailable during a build, the build continues with an empty mention list instead of failing outright.
 
 The API returns data in [JF2 format](https://www.w3.org/TR/jf2/) (JSON Feed 2.0), which is a nice structured format for feeds. The response looks something like this:
 
